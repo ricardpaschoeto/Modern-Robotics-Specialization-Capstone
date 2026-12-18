@@ -1,30 +1,38 @@
-# Modern-Robotics-Specialization-Capstone
+# Mobile Manipulation Capstone — Modern Robotics Specialization
 
-This project is a capstone project from Coursera Specialization Robotics Course. The aim of this project is design a python code for control a robot arm to get and move a cube.
+Capstone project of the **Modern Robotics Specialization** (Northwestern University, Coursera): pick-and-place mobile manipulation with a KUKA youBot in CoppeliaSim — generating a reference trajectory for the mobile base plus 5-DOF arm, and tracking it with feedforward-plus-PI control.
 
-## Motivation
+## What the project does
 
-My first point to enroll in this Specialization is to get more confidence in robot control and design. This project mixed everything that I learned in this course and it became very interesting and challenge.
+The youBot must drive to a cube, grasp it, carry it to a goal configuration, and release it. The solution is organized in the three milestones of the capstone:
 
-## Buid Status
+1. **Kinematics simulator** (`milestone_01`): forward simulation of the chassis + arm using odometry of the mecanum wheels and joint integration, with speed limits.
+2. **Reference trajectory generation** (`milestone_02`): end-effector trajectory through the eight pick-and-place segments (standoff, grasp, lift, transport, place), using screw-motion interpolation (`ScrewTrajectory` / Cartesian trajectory) from the `modern_robotics` library.
+3. **Feedback control** (`milestone_03`): feedforward-plus-PI controller on SE(3) error, with joint-speed limits and singularity avoidance via damped pseudoinverse (`np.linalg.pinv` with tolerance).
 
-The project is finalized, you can see the results inside the "results" folder.
+The implementation wraps the milestones in a `youBot` class (`code/youBotClass.py`), with a test per function to ease debugging. Joint-limit avoidance was implemented but left commented out after testing.
 
-## Python version
+## Results
 
-- Python 3.7
-- modern_robotics python library
-- Numpy library
-- IDE: VSCODE
+Three scenarios are documented under `Results/`, each with the CoppeliaSim scene animation, end-effector error plot (`Xerror`), and control log:
 
-## Approach
+- **`best/`** — tuned gains, small steady-state error
+- **`overshoot/`** — higher gains, visible overshoot for comparison
+- **`newTask/`** — new initial cube position, same pipeline
 
-To solve the problem I created a Class called "youBot" where each input from the main functions described in the project instructions became a member variable of the class and the constructor received the parameters defined in the beginning of the project instructons. I tried to build the project exactly that was describe in the instructions and for each Function was create a test to facilitate the debug process. I implemented the sigularity avoidance using the python function "np.linalg.pinv(m, 1e-4)". The joint limit avoidance was created but not tested and in this way I prefer to keep this part of code commented. My results were good and show up like expected.
+![Best scenario](Results/best/best_mp4.gif)
 
-## Original Task
+## How to run
 
-![](https://github.com/ricardpaschoeto/Modern-Robotics-Specialization-Capstone/blob/main/Results/best/best_mp4.gif)
+- Python 3.7, NumPy, and the [`modern_robotics`](https://github.com/NxRLab/ModernRobotics) Python library
+- CoppeliaSim with the youBot scene from the capstone instructions; the generated `control.csv` (13-vector: chassis wheel speeds, arm joint speeds, gripper state per timestep) is replayed in the simulator
 
-## New Task (New block Position)
+```bash
+pip install numpy modern_robotics
+python code/youBotClass.py   # generates trajectory + control.csv
+```
 
-![](https://github.com/ricardpaschoeto/Modern-Robotics-Specialization-Capstone/blob/main/Results/newTask/new_task_mp4.gif)
+## Author
+
+**Ricardo Paschoeto** — Electronic & Computer Engineer; machine learning and instrumentation & control for safety-critical industrial systems.
+[LinkedIn](https://www.linkedin.com/in/ricardo-paschoeto-719a9824/) · [GitHub](https://github.com/ricardpaschoeto)
